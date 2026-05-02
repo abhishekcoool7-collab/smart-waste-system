@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NMC Smart Waste - Strategic Optimization Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --bg: #0a111f;
+  --card: #111e35;
+  --border: rgba(255,255,255,0.08);
+  --text: #e8edf5;
+  --text-dim: rgba(232, 237, 245, 0.5);
+  --green: #5dcaa5;
+  --orange: #ef9f27;
+  --red: #f09595;
+  --blue: #4f8cf6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 20px; }
+.dashboard { max-width: 1400px; margin: 0 auto; }
+
+/* Header & Alerts */
+.header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+.strategy-banner { 
+    background: rgba(239, 159, 39, 0.15); 
+    border: 1px solid var(--orange); 
+    padding: 10px 20px; 
+    border-radius: 8px; 
+    color: var(--orange); 
+    font-weight: 600; 
+    font-size: 13px; 
+    display: flex; 
+    align-items: center; 
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.strategy-banner i { font-style: normal; font-size: 18px; }
+
+/* KPI Grid */
+.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-bottom: 20px; }
+.kpi-card { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 12px; }
+.kpi-title { font-size: 11px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 8px; }
+.kpi-val { font-size: 24px; font-weight: 600; }
+.kpi-trend { font-size: 11px; margin-top: 5px; }
+.up { color: var(--green); }
+.down { color: var(--red); }
+
+/* Main Layout */
+.grid { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 15px; }
+.card { background: var(--card); border: 1px solid var(--border); padding: 20px; border-radius: 12px; }
+.card-title { font-size: 12px; color: var(--text-dim); text-transform: uppercase; margin-bottom: 20px; font-weight: 600; }
+
+/* Specific Components */
+.weather-module { display: flex; align-items: center; gap: 15px; background: rgba(79, 140, 246, 0.1); padding: 15px; border-radius: 10px; border: 1px solid rgba(79, 140, 246, 0.2); }
+.risk-table { width: 100%; border-collapse: collapse; }
+.risk-table td { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.risk-tag { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; }
+.tag-high { background: rgba(240, 149, 149, 0.2); color: var(--red); }
+
+.hbar-row { margin-bottom: 15px; }
+.hbar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+.hbar-bg { height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+.hbar-fill { height: 100%; background: var(--blue); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="dashboard">
+  <div class="header">
+    <div>
+      <h1 style="font-size: 20px;">Nagpur Municipal Corporation</h1>
+      <p style="font-size: 12px; color: var(--text-dim);">Smart Waste Collection Optimization Dashboard v3.0</p>
+    </div>
+    <div style="text-align: right">
+        <span style="font-size: 11px; color: var(--green);">● SYSTEM LIVE</span>
+        <p style="font-size: 11px; color: var(--text-dim);">Last Update: 2024-05-02</p>
+    </div>
+  </div>
+
+  <div class="strategy-banner">
+    <i>⚠️</i> STRATEGIC ALERT: PRE-SEASON SURGE PLANNING ACTIVE. Target: Oct-Nov Overflow Mitigation (62% Annual Risk).
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Collection Efficiency</div>
+      <div class="kpi-val">89.1%</div>
+      <div class="kpi-trend up">↑ 1.2% Target +1% gain</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">IoT ROI (Early Coll.)</div>
+      <div class="kpi-val">24.9%</div>
+      <div class="kpi-trend">Target: 40.0% for Fuel Opt.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Weather Delay Index</div>
+      <div class="kpi-val">+149%</div>
+      <div class="kpi-trend down">Rain Impact: 14.7m avg delay</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Avg Overflow Rate</div>
+      <div class="kpi-val">5.7%</div>
+      <div class="kpi-trend">Hazardous Max: 6.29%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Sensor Uptime</div>
+      <div class="kpi-val">84.9%</div>
+      <div class="kpi-trend">Critical Gap: 15.1% invisible</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">Monthly Waste Volume vs Overflow Risk</div>
+      <div style="height: 300px;"><canvas id="mainChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Zone Efficiency Gap</div>
+      <div class="hbar-row">
+        <div class="hbar-meta"><span>Central Zone</span><span>90.1%</span></div>
+        <div class="hbar-bg"><div class="hbar-fill" style="width: 90.1%; background: var(--green);"></div></div>
+      </div>
+      <div class="hbar-row">
+        <div class="hbar-meta"><span>East Zone</span><span>89.5%</span></div>
+        <div class="hbar-bg"><div class="hbar-fill" style="width: 89.5%; background: var(--green);"></div></div>
+      </div>
+      <div class="hbar-row">
+        <div class="hbar-meta"><span>North Zone</span><span>88.9%</span></div>
+        <div class="hbar-bg"><div class="hbar-fill" style="width: 88.9%; background: var(--blue);"></div></div>
+      </div>
+      <div class="hbar-row">
+        <div class="hbar-meta"><span>South Zone</span><span>88.7%</span></div>
+        <div class="hbar-bg"><div class="hbar-fill" style="width: 88.7%; background: var(--blue);"></div></div>
+      </div>
+      <div class="hbar-row">
+        <div class="hbar-meta"><span>West Zone (Priority)</span><span>88.1%</span></div>
+        <div class="hbar-bg"><div class="hbar-fill" style="width: 88.1%; background: var(--orange);"></div></div>
+      </div>
+      <p style="font-size: 11px; color: var(--text-dim); margin-top: 15px;">Target: 2% uplift in West Zone through route rebalancing.</p>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
+    <div class="card">
+      <div class="card-title">Weather Adaptive Status</div>
+      <div class="weather-module">
+        <div style="font-size: 24px;">🌧️</div>
+        <div>
+          <div style="font-size: 14px; font-weight: bold;">Monsoon Mode: ACTIVE</div>
+          <div style="font-size: 11px; opacity: 0.7;">Predictive Delay Buffer: +8.8 mins applied</div>
+        </div>
+      </div>
+      <p style="font-size: 11px; color: var(--text-dim); margin-top: 15px;">Rain increases delays by 149% (from 5.9m to 14.7m). Adaptive routing currently engaged.</p>
+    </div>
+    <div class="card">
+        <div class="card-title">High-Risk Bin Segments</div>
+        <table class="risk-table">
+            <tr><td>Organic</td><td style="text-align: right;">460 Overflows</td><td><span class="risk-tag tag-high">CRITICAL</span></td></tr>
+            <tr><td>Hazardous</td><td style="text-align: right;">6.29% Rate</td><td><span class="risk-tag tag-high">HIGH</span></td></tr>
+            <tr><td>Recyclable</td><td style="text-align: right;">310 Overflows</td><td><span class="risk-tag" style="background:rgba(79,140,246,0.2); color:var(--blue)">MODERATE</span></td></tr>
+        </table>
+    </div>
+    <div class="card">
+        <div class="card-title">Top Complaint Hotspots</div>
+        <div style="display: flex; align-items: flex-end; gap: 10px; height: 100px;">
+            <div style="flex:1; background: var(--red); height: 100%; border-radius: 4px 4px 0 0; position: relative;"><span style="position:absolute; top:-20px; font-size:10px; width:100%; text-align:center;">Itwari</span></div>
+            <div style="flex:1; background: var(--orange); height: 70%; border-radius: 4px 4px 0 0; position: relative;"><span style="position:absolute; top:-20px; font-size:10px; width:100%; text-align:center;">Besa</span></div>
+            <div style="flex:1; background: var(--orange); height: 65%; border-radius: 4px 4px 0 0; position: relative;"><span style="position:absolute; top:-20px; font-size:10px; width:100%; text-align:center;">Manewada</span></div>
+            <div style="flex:1; background: var(--blue); height: 40%; border-radius: 4px 4px 0 0; position: relative;"><span style="position:absolute; top:-20px; font-size:10px; width:100%; text-align:center;">Nandanvan</span></div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ctx = document.getElementById('mainChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [{
+            label: 'Waste Weight (t)',
+            data: [136, 131, 147, 140, 150, 116, 121, 124, 139, 177, 168, 146],
+            backgroundColor: 'rgba(93, 202, 165, 0.2)',
+            borderColor: '#5dcaa5',
+            borderWidth: 1,
+            order: 2
+        }, {
+            label: 'Overflow Events',
+            data: [59, 60, 55, 63, 52, 2, 1, 2, 67, 367, 349, 69],
+            type: 'line',
+            borderColor: '#f09595',
+            backgroundColor: 'transparent',
+            borderWidth: 3,
+            tension: 0.4,
+            yAxisID: 'y1',
+            order: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.4)' } },
+            y1: { position: 'right', grid: { display: false }, ticks: { color: 'rgba(240, 149, 149, 0.4)' } },
+            x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.4)' } }
+        }
+    }
+});
+</script>
+</body>
+</html>
